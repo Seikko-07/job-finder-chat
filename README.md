@@ -1,6 +1,10 @@
 # Job Finder Chat
 
-Ask in plain words and find remote jobs that accept people in your country. Built with [AI Connect](https://github.com/tensorpass/aiconnect), so each answer runs on the visitor's own AI account.
+Ask in plain words and find remote jobs that accept people in your country. Built with [AI Connect](https://github.com/tensorpass/aiconnect).
+
+**Try it: https://job-finder-chat.vercel.app**
+
+A visitor gets 3 free answers a day from TensorPass's free models. After that, answers run on the visitor's own AI account, so the site owner pays nothing for them.
 
 ## Run it
 
