@@ -14,6 +14,6 @@ export const SYSTEM = [
 
 export const SUGGESTIONS = [
   'Find junior React jobs I can do from Ghana',
-  'Product designer jobs open worldwide',
+  'Product designer jobs I can do from Ghana',
   'AI engineer jobs that show the salary',
 ];
