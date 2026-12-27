@@ -34,4 +34,4 @@ The search tool first had a yes/no field. A smaller free AI model sent `<value#2
 
 The search reads job titles and categories, not full descriptions, so check the requirements on the job page.
 
-Jobs come from [Remotive](https://remotive.com) and [Himalayas](https://himalayas.app). The first version was written with help from Claude Opus 5.6.
+Jobs come from [Remotive](https://remotive.com) and [Himalayas](https://himalayas.app).
