@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isOpenTo, readFeed, searchJobs } from './jobs.ts';
+import { answerSearch, isOpenTo, readFeed, searchJobs } from './jobs.ts';
 
 const entry = (id: number, title: string, place: string, more = {}) => ({
   id, title, company_name: 'Acme', candidate_required_location: place, category: 'Software Development',
@@ -31,4 +31,13 @@ test('no match gives an empty list', () => assert.deepEqual(ids({ keywords: 'plu
 test('South Africa is a country, not the continent', () => {
   assert.equal(isOpenTo('South Africa', 'Ghana'), false);
   assert.equal(isOpenTo('EMEA', 'Ghana'), true);
+});
+test('filler words do not match a title', () => {
+  const office = readFeed({ jobs: [entry(5, 'Remote Office Assistant', 'Worldwide')] });
+  assert.deepEqual(searchJobs(office, { keywords: 'remote react jobs' }), []);
+});
+test('when nothing matches, other open jobs come back apart', () => {
+  const { matches, alsoOpen } = answerSearch(jobs, { keywords: 'junior plumber', country: 'Ghana' });
+  assert.deepEqual(matches, []);
+  assert.deepEqual(alsoOpen.map(({ id }) => id), [4, 2]);
 });

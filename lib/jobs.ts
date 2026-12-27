@@ -12,6 +12,12 @@ export interface Job {
   url: string;
 }
 
+// What the tool hands the AI. When nothing matches, `alsoOpen` holds other jobs that accept the person's country.
+export interface JobAnswer {
+  matches: Job[];
+  alsoOpen: Job[];
+}
+
 export interface JobSearch {
   keywords?: string;
   country?: string;
@@ -23,6 +29,12 @@ const SENIOR = /\b(senior|sr|lead|staff|principal|head|director|manager|vp|chief
 const OPEN_TO_ALL = /\b(worldwide|anywhere|global)\b/i;
 const AFRICA = ['ghana', 'nigeria', 'kenya', 'south africa', 'egypt', 'rwanda', 'uganda', 'tanzania', 'ethiopia',
   'senegal', 'morocco', 'cameroon', 'ivory coast', 'zambia', 'zimbabwe', 'botswana', 'tunisia', 'togo', 'benin'];
+
+// Words people add to a search that say nothing about the role. Without this, "remote react jobs" would find every
+// title with "Remote" in it.
+const FILLER = new Set(['remote', 'job', 'jobs', 'work', 'role', 'roles', 'a', 'an', 'the', 'and', 'or', 'for', 'in',
+  'from', 'junior', 'entry', 'level', 'graduate', 'trainee', 'beginner']);
+const STARTING_OUT = /\b(junior|entry|graduate|grad|trainee|beginner|intern)\b/i;
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
@@ -74,7 +86,7 @@ export function isOpenTo(location: string, country: string): boolean {
 
 // A word in the title counts three times as much as one in the category. The newest job wins a tie.
 export function searchJobs(jobs: Job[], search: JobSearch): Job[] {
-  const wanted = words(search.keywords ?? '');
+  const wanted = words(search.keywords ?? '').filter((word) => !FILLER.has(word));
   const score = (job: Job) => {
     const title = words(job.title);
     const category = words(job.category);
@@ -88,4 +100,18 @@ export function searchJobs(jobs: Job[], search: JobSearch): Job[] {
     .sort((a, b) => b.points - a.points || b.job.posted.localeCompare(a.job.posted))
     .slice(0, search.limit ?? 5)
     .map(({ job }) => job);
+}
+
+// Some AI models leave stray markup in a value, such as "<value#283feabd>\ntrue". This keeps only the words.
+export function cleanValue(value: string | undefined): string {
+  return (value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+}
+
+export function answerSearch(jobs: Job[], raw: { keywords?: string; country?: string; level?: string }): JobAnswer {
+  const keywords = cleanValue(raw.keywords);
+  const country = cleanValue(raw.country);
+  const hideSenior = STARTING_OUT.test(`${cleanValue(raw.level)} ${keywords}`);
+  const matches = searchJobs(jobs, { keywords, country, hideSenior });
+  const alsoOpen = matches.length === 0 ? searchJobs(jobs, { country, hideSenior, limit: 3 }) : [];
+  return { matches, alsoOpen };
 }
