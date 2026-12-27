@@ -23,11 +23,15 @@ NEXT_PUBLIC_TENSORPASS_SITE_KEY=tpk_...
 
 1. The visitor asks a question in the chat (`app/JobChat.tsx`).
 2. Their AI calls the `search_jobs` tool on this site's MCP server (`app/api/mcp/route.ts`, `lib/mcpServer.ts`).
-3. The server searches jobs from Remotive's public API, saved for 6 hours (`lib/feed.ts`, `lib/jobs.ts`).
+3. The server searches two public job APIs, Remotive and Himalayas, and joins the results (`lib/feed.ts`, `lib/findJobs.ts`). If one is down, the other still answers.
 4. The AI answers using only the jobs the tool returned (`lib/prompt.ts`).
+
+## A problem I solved
+
+The search tool first had a yes/no field. A smaller free AI model sent `<value#283feabd> true` for it, so the call was refused. The tool now takes plain text only and `cleanValue` in `lib/jobs.ts` removes stray markup. Tests cover it.
 
 ## Limits
 
 The search reads job titles and categories, not full descriptions, so check the requirements on the job page.
 
-Jobs come from [Remotive](https://remotive.com). The first version was written with help from Claude Opus 5.6.
+Jobs come from [Remotive](https://remotive.com) and [Himalayas](https://himalayas.app). The first version was written with help from Claude Opus 5.6.

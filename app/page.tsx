@@ -1,7 +1,6 @@
-// The page: the chat, then the newest jobs open to Ghana, so there is something to read before the first question.
+// The page: the chat, then developer jobs open to Ghana, so there is something to read before the first question.
 
 import { getJobs } from '../lib/feed.ts';
-import { searchJobs } from '../lib/jobs.ts';
 import type { Job } from '../lib/jobs.ts';
 import { JobChat } from './JobChat.tsx';
 import { JobList } from './JobList.tsx';
@@ -11,7 +10,8 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   let jobs: Job[] | null = null;
   try {
-    jobs = searchJobs(await getJobs(), { country: 'Ghana', hideSenior: true, limit: 8 });
+    const search = { keywords: 'developer', country: 'Ghana', hideSenior: true, limit: 8 };
+    jobs = (await getJobs(search)).matches.sort((a, b) => b.posted.localeCompare(a.posted));
   } catch (error) {
     console.error(error);
   }
@@ -26,12 +26,12 @@ export default async function Page() {
         <JobChat />
       </section>
       <section className="latest">
-        <h2>New and open to Ghana</h2>
-        {jobs === null ? <p className="notice">The job board is not answering. Refresh the page in a few minutes.</p> : null}
-        {jobs?.length === 0 ? <p className="notice">No new jobs are open to Ghana today. Ask the chat for another country.</p> : null}
+        <h2>Developer jobs open to Ghana</h2>
+        {jobs === null ? <p className="notice">The job boards are not answering. Refresh the page in a few minutes.</p> : null}
+        {jobs?.length === 0 ? <p className="notice">No developer jobs are open to Ghana today. Ask the chat for other work.</p> : null}
         {jobs?.length ? <JobList jobs={jobs} /> : null}
       </section>
-      <footer>Jobs come from <a href="https://remotive.com">Remotive</a>. Check the requirements on each job page
+      <footer>Jobs come from <a href="https://remotive.com">Remotive</a> and <a href="https://himalayas.app">Himalayas</a>. Check the requirements on each job page
         before you apply.</footer>
     </main>
   );

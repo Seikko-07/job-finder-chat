@@ -1,12 +1,14 @@
-// Turns the Remotive feed into short job records and searches them. Nothing here touches the network, so every rule
+// The shape of a job, the reader for the Remotive feed, and the search rules. Nothing here touches the network, so every rule
 // can be tested on its own.
 
 export interface Job {
-  id: number;
+  id: string;
+  source: 'Remotive' | 'Himalayas';
   title: string;
   company: string;
   location: string;
   pay: string;
+  level: string;
   posted: string;
   category: string;
   url: string;
@@ -51,11 +53,13 @@ export function readFeed(data: unknown): Job[] {
       return [];
     }
     return [{
-      id: Number(item.id),
+      id: `remotive-${item.id}`,
+      source: 'Remotive' as const,
       title,
       company: text(item.company_name),
       location: text(item.candidate_required_location) || 'Not stated',
       pay: text(item.salary) || 'Not stated',
+      level: 'Not stated',
       posted: text(item.publication_date).slice(0, 10),
       category: text(item.category),
       url,
@@ -107,11 +111,23 @@ export function cleanValue(value: string | undefined): string {
   return (value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 }
 
-export function answerSearch(jobs: Job[], raw: { keywords?: string; country?: string; level?: string }): JobAnswer {
+export interface RawSearch {
+  keywords?: string;
+  country?: string;
+  level?: string;
+}
+
+// The AI's words, cleaned and turned into a search.
+export function readSearch(raw: RawSearch): Required<Omit<JobSearch, 'limit'>> {
   const keywords = cleanValue(raw.keywords);
-  const country = cleanValue(raw.country);
-  const hideSenior = STARTING_OUT.test(`${cleanValue(raw.level)} ${keywords}`);
-  const matches = searchJobs(jobs, { keywords, country, hideSenior });
-  const alsoOpen = matches.length === 0 ? searchJobs(jobs, { country, hideSenior, limit: 3 }) : [];
-  return { matches, alsoOpen };
+  return {
+    keywords,
+    country: cleanValue(raw.country),
+    hideSenior: STARTING_OUT.test(`${cleanValue(raw.level)} ${keywords}`),
+  };
+}
+
+// The role words alone, for a job board's own search box.
+export function roleWords(keywords: string): string {
+  return keywords.split(/\s+/).filter((word) => !FILLER.has(word.toLowerCase())).join(' ');
 }

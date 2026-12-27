@@ -19,8 +19,8 @@ export function JobChat() {
         intro="What work do you do, and where do you live?"
         placeholder="Junior React jobs from Ghana"
         suggestions={SUGGESTIONS}
-        toolLabels={{ search_jobs: 'Searching the job board' }}
-        guards={{ scope: 'Finding remote jobs', allowedLinkHosts: ['remotive.com'] }}
+        toolLabels={{ search_jobs: 'Searching the job boards' }}
+        guards={{ scope: 'Finding remote jobs', allowedLinkHosts: ['remotive.com', 'himalayas.app'] }}
         credit
       />
     </AiConnectProvider>

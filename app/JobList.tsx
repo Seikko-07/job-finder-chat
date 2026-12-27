@@ -15,7 +15,7 @@ export function JobList({ jobs }: { jobs: Job[] }) {
           <li key={job.id} className="job-row">
             <div>
               <h3><a href={job.url} target="_blank" rel="noreferrer">{job.title}</a></h3>
-              <p className="job-company">{job.company}</p>
+              <p className="job-company">{job.company}, on {job.source}</p>
             </div>
             <p><span className="job-label">Open to </span>{job.location}</p>
             <p className={job.pay === 'Not stated' ? 'job-quiet' : 'job-pay'}>
